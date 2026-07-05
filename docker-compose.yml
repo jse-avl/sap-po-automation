@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  sap_mock:
+    build:
+      context: ./sap_mock
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - sap_data:/app
+
+  automation:
+    build: .
+    depends_on:
+      - sap_mock
+    environment:
+      SAP_BACKEND_URL: "http://sap_mock:8000"
+      AUTO_APPROVE_THRESHOLD: "5000"
+      AUTO_APPROVE_ROLE: "manager"
+      DEFAULT_VENDOR: "VENDOR-001"
+      SYNC_INTERVAL: "120"
+
+volumes:
+  sap_data:
